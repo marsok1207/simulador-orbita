@@ -710,6 +710,228 @@
       border: 1px solid rgba(129, 140, 248, 0.4);
       color: #c7d2fe;
     }
+
+    /* Estilos de Fechas Clave y Eventos */
+    .active-events-banner {
+      display: none;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 11px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .active-events-banner.has-events {
+      display: flex;
+    }
+
+    .active-event-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .events-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+    }
+
+    .country-row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: #070b14;
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.42rem 0.6rem;
+      font-size: 0.76rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--accent-sky);
+    }
+
+    .event-form {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 64px 1fr 78px;
+      gap: 0.45rem;
+    }
+
+    .btn-add-event {
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      color: #040711;
+      border: none;
+      font-weight: 700;
+      padding: 0.46rem 0.75rem;
+      border-radius: 9px;
+    }
+
+    .btn-add-event:hover {
+      opacity: 0.92;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.68rem;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .legend-chip.muted {
+      opacity: 0.45;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .events-list {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-right: 2px;
+    }
+
+    .events-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .events-list::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+
+    .event-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.45rem 0.6rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .event-item:hover {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .event-item.is-current-day {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .event-item-main {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .event-item-text {
+      min-width: 0;
+    }
+
+    .event-item-title {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .event-item-sub {
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-del-event {
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn-del-event:hover {
+      background: rgba(244, 63, 94, 0.28);
+    }
+
+    .canvas-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 20;
+      background: rgba(7, 11, 20, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.73rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      display: none;
+      max-width: 230px;
+    }
   </style>
 </head>
 <body>
@@ -752,10 +974,13 @@
         <div class="layer-bar">
           <button type="button" class="layer-btn active-toggle" data-layer="degrees">Grados por mes</button>
           <button type="button" class="layer-btn active-toggle" data-layer="milestones">Hitos astronómicos</button>
+          <button type="button" class="layer-btn active-toggle" data-layer="events">Fechas clave</button>
+          <button type="button" class="layer-btn" data-layer="eventLabels">Etiquetas eventos</button>
           <button type="button" class="layer-btn active-toggle" data-layer="moon">Luna y órbita</button>
           <button type="button" class="layer-btn active-toggle" data-layer="moonTrail">Estela lunar</button>
         </div>
 
+        <div id="canvasTooltip" class="canvas-tooltip"></div>
         <canvas id="orbitCanvas"></canvas>
       </div>
 
@@ -863,33 +1088,101 @@
             <strong id="seasonSouth" style="color: #fde047;">☀️ Verano</strong>
           </div>
         </div>
+
+        <!-- Banner dinámico cuando la Tierra pasa sobre una fecha clave -->
+        <div id="activeEventsBanner" class="active-events-banner"></div>
       </div>
 
-      <!-- Tarjeta 2: Inclinación Axial 23,5° -->
+      <!-- Tarjeta 2: Fechas Clave, Feriados y Eventos Personales -->
       <div class="panel">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
           <div>
-            <h3 style="font-size: 0.92rem; font-weight: 700;">Inclinación Axial (23,5°)</h3>
-            <p style="font-size: 0.72rem; color: var(--text-secondary);">Incidencia de rayos solares y círculo de iluminación</p>
+            <h3 style="font-size: 0.92rem; font-weight: 700;">Fechas Clave en la Órbita</h3>
+            <p style="font-size: 0.72rem; color: var(--text-secondary);">Feriados nacionales, cumpleaños, aniversarios y eventos</p>
           </div>
-          <span class="mono" style="font-size: 0.72rem; padding: 3px 8px; border-radius: 7px; background: #1e293b; color: #fbbf24;">ε = 23,5°</span>
+          <span id="eventsCounterBadge" class="mono" style="font-size: 0.7rem; padding: 3px 8px; border-radius: 7px; background: #1e293b; color: #38bdf8;">0 eventos</span>
         </div>
 
+        <div class="events-controls">
+          <!-- Selector de País para Feriados Nacionales -->
+          <div class="country-row">
+            <label for="countrySelect" style="font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap;">País feriados:</label>
+            <select id="countrySelect" style="flex: 1;">
+              <option value="AR">🇦🇷 Argentina</option>
+              <option value="ES">🇪🇸 España</option>
+              <option value="MX">🇲🇽 México</option>
+              <option value="CO">🇨🇴 Colombia</option>
+              <option value="CL">🇨🇱 Chile</option>
+              <option value="PE">🇵🇪 Perú</option>
+              <option value="US">🇺🇸 Estados Unidos</option>
+              <option value="NONE">🌐 Sin feriados nacionales</option>
+            </select>
+          </div>
+
+          <!-- Filtros rápidos por categoría -->
+          <div id="categoryLegendBar" class="legend-bar">
+            <span class="legend-chip" data-cat="holiday"><span class="legend-dot" style="background:#38bdf8;"></span>Feriados</span>
+            <span class="legend-chip" data-cat="birthday"><span class="legend-dot" style="background:#f472b6;"></span>Cumpleaños</span>
+            <span class="legend-chip" data-cat="anniversary"><span class="legend-dot" style="background:#fbbf24;"></span>Aniversarios</span>
+            <span class="legend-chip" data-cat="custom"><span class="legend-dot" style="background:#34d399;"></span>Eventos</span>
+          </div>
+
+          <!-- Formulario compacto para agregar fecha clave -->
+          <form id="addEventForm" class="event-form">
+            <div class="form-grid-2">
+              <input id="evtTitleInput" type="text" placeholder="Ej. Cumpleaños de Ana" required maxlength="42" />
+              <select id="evtCategorySelect">
+                <option value="birthday">🎂 Cumpleaños</option>
+                <option value="anniversary">💍 Aniversario</option>
+                <option value="custom">⭐ Evento Personalizado</option>
+              </select>
+            </div>
+            <div class="form-grid-3">
+              <input id="evtDayInput" type="number" min="1" max="31" value="15" title="Día del mes" required />
+              <select id="evtMonthSelect" title="Mes">
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+              <input id="evtOriginYearInput" type="number" min="1900" max="2100" placeholder="Año (opc)" title="Año de nacimiento o inicio (opcional)" />
+            </div>
+            <button type="submit" class="btn-add-event">+ Agregar fecha clave a la órbita</button>
+          </form>
+
+          <!-- Lista interactiva de eventos -->
+          <div id="eventsListContainer" class="events-list"></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 3: Inclinación Axial 23,5° -->
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="font-size: 0.92rem; font-weight: 700;">Inclinación Axial (23,5°)</h3>
+          <span class="mono" style="font-size: 0.72rem; color: #fda4af; font-weight: 700;">Eje Polar Fijo</span>
+        </div>
         <div class="subcanvas-wrap">
           <canvas id="tiltCanvas"></canvas>
         </div>
-
         <p id="tiltExplanation" class="explain-text">
-          El eje terrestre mantiene constante su inclinación de 23,5° durante toda la traslación, provocando las estaciones.
+          El eje terrestre mantiene fija su inclinación de 23,5° apuntando hacia la estrella Polar.
         </p>
       </div>
 
-      <!-- Tarjeta 3: Posición y Fase Lunar -->
+      <!-- Tarjeta 4: Posición y Fase Lunar -->
       <div class="panel">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
           <div>
             <h3 style="font-size: 0.92rem; font-weight: 700;">Posición y Fase de la Luna</h3>
-            <p style="font-size: 0.72rem; color: var(--text-secondary);">Ciclo sinódico real (29,53 días)</p>
+            <p style="font-size: 0.7rem; color: var(--text-secondary);">Ciclo sinódico real de 29,53 días</p>
           </div>
           <span id="moonPhaseName" class="phase-pill">Luna Nueva</span>
         </div>
@@ -899,7 +1192,7 @@
             <div class="moon-canvas-holder">
               <canvas id="moonPhaseCanvas"></canvas>
             </div>
-            <span style="font-size: 0.66rem; color: var(--text-secondary);">Vista terrestre</span>
+            <span style="font-size: 0.65rem; color: var(--text-secondary);">Vista desde Tierra</span>
           </div>
 
           <div class="moon-stats">
@@ -909,14 +1202,14 @@
             </div>
             <div class="moon-stat">
               <span>Edad lunar</span>
-              <strong id="moonAge" class="mono" style="color: #38bdf8;">0,0 d</strong>
+              <strong id="moonAge" class="mono" style="color: #c7d2fe;">0,0 d</strong>
             </div>
             <div class="moon-stat">
-              <span>Elongación Sol</span>
-              <strong id="moonElong" class="mono" style="color: #c7d2fe;">0,0°</strong>
+              <span>Elongación</span>
+              <strong id="moonElong" class="mono" style="color: #7dd3fc;">0,0°</strong>
             </div>
             <div class="moon-stat">
-              <span>Lunaciones/año</span>
+              <span>Ciclos en el año</span>
               <strong id="moonCycles" class="mono" style="color: #6ee7b7;">0,00</strong>
             </div>
           </div>
@@ -931,24 +1224,141 @@
       // --- CONSTANTES ASTRONÓMICAS ---
       const SYNODIC_MONTH = 29.530588853; // Días entre lunas nuevas
       const EPOCH_NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14, 0); // Época astronómica de Luna Nueva
+      const STORAGE_KEY_EVENTS = 'solar_sim_custom_events_v1';
+      const STORAGE_KEY_COUNTRY = 'solar_sim_country_v1';
 
       const MONTHS_BASE = [
-        { name: 'Enero', short: 'ENE', days: 31, color: '#38bdf8' },
-        { name: 'Febrero', short: 'FEB', days: 28, color: '#818cf8' },
-        { name: 'Marzo', short: 'MAR', days: 31, color: '#34d399' },
-        { name: 'Abril', short: 'ABR', days: 30, color: '#4ade80' },
-        { name: 'Mayo', short: 'MAY', days: 31, color: '#a3e635' },
-        { name: 'Junio', short: 'JUN', days: 30, color: '#facc15' },
-        { name: 'Julio', short: 'JUL', days: 31, color: '#fb923c' },
-        { name: 'Agosto', short: 'AGO', days: 31, color: '#f87171' },
-        { name: 'Septiembre', short: 'SEP', days: 30, color: '#f472b6' },
-        { name: 'Octubre', short: 'OCT', days: 31, color: '#c084fc' },
-        { name: 'Noviembre', short: 'NOV', days: 30, color: '#60a5fa' },
-        { name: 'Diciembre', short: 'DIC', days: 31, color: '#22d3ee' }
+        { name: 'Enero', short: 'Ene', days: 31, color: '#38bdf8' },
+        { name: 'Febrero', short: 'Feb', days: 28, color: '#818cf8' },
+        { name: 'Marzo', short: 'Mar', days: 31, color: '#34d399' },
+        { name: 'Abril', short: 'Abr', days: 30, color: '#a3e635' },
+        { name: 'Mayo', short: 'May', days: 31, color: '#facc15' },
+        { name: 'Junio', short: 'Jun', days: 30, color: '#fb923c' },
+        { name: 'Julio', short: 'Jul', days: 31, color: '#f87171' },
+        { name: 'Agosto', short: 'Ago', days: 31, color: '#f472b6' },
+        { name: 'Septiembre', short: 'Sep', days: 30, color: '#c084fc' },
+        { name: 'Octubre', short: 'Oct', days: 31, color: '#2dd4bf' },
+        { name: 'Noviembre', short: 'Nov', days: 30, color: '#60a5fa' },
+        { name: 'Diciembre', short: 'Dic', days: 31, color: '#22d3ee' }
       ];
 
-      function isLeapYear(year) {
-        return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+      }
+
+      function getTotalDays() {
+        return state.isLeap ? 366 : 365;
+      }
+
+      const EVENT_CATEGORIES = {
+        holiday: { label: 'Feriado Nacional', color: '#38bdf8', icon: '🏛️' },
+        birthday: { label: 'Cumpleaños', color: '#f472b6', icon: '🎂' },
+        anniversary: { label: 'Aniversario', color: '#fbbf24', icon: '💍' },
+        custom: { label: 'Evento Personal', color: '#34d399', icon: '⭐' }
+      };
+
+      const NATIONAL_HOLIDAYS = {
+        AR: [
+          { month: 1, day: 1, title: 'Año Nuevo' },
+          { month: 3, day: 24, title: 'Día de la Memoria por la Verdad y la Justicia' },
+          { month: 4, day: 2, title: 'Día del Veterano y de los Caídos en Malvinas' },
+          { month: 5, day: 1, title: 'Día del Trabajador' },
+          { month: 5, day: 25, title: 'Revolución de Mayo' },
+          { month: 6, day: 20, title: 'Paso a la Inmortalidad del Gral. Belgrano' },
+          { month: 7, day: 9, title: 'Día de la Independencia' },
+          { month: 8, day: 17, title: 'Paso a la Inmortalidad del Gral. San Martín' },
+          { month: 10, day: 12, title: 'Día del Respeto a la Diversidad Cultural' },
+          { month: 11, day: 20, title: 'Día de la Soberanía Nacional' },
+          { month: 12, day: 8, title: 'Inmaculada Concepción de María' },
+          { month: 12, day: 25, title: 'Navidad' }
+        ],
+        ES: [
+          { month: 1, day: 1, title: 'Año Nuevo' },
+          { month: 1, day: 6, title: 'Epifanía del Señor (Reyes)' },
+          { month: 5, day: 1, title: 'Fiesta del Trabajo' },
+          { month: 8, day: 15, title: 'Asunción de la Virgen' },
+          { month: 10, day: 12, title: 'Fiesta Nacional de España' },
+          { month: 11, day: 1, title: 'Todos los Santos' },
+          { month: 12, day: 6, title: 'Día de la Constitución Española' },
+          { month: 12, day: 8, title: 'Inmaculada Concepción' },
+          { month: 12, day: 25, title: 'Natividad del Señor' }
+        ],
+        MX: [
+          { month: 1, day: 1, title: 'Año Nuevo' },
+          { month: 2, day: 5, title: 'Día de la Constitución Mexicana' },
+          { month: 3, day: 21, title: 'Natalicio de Benito Juárez' },
+          { month: 5, day: 1, title: 'Día del Trabajo' },
+          { month: 9, day: 16, title: 'Día de la Independencia de México' },
+          { month: 11, day: 20, title: 'Día de la Revolución Mexicana' },
+          { month: 12, day: 25, title: 'Navidad' }
+        ],
+        CO: [
+          { month: 1, day: 1, title: 'Año Nuevo' },
+          { month: 5, day: 1, title: 'Día del Trabajo' },
+          { month: 7, day: 20, title: 'Grito de Independencia' },
+          { month: 8, day: 7, title: 'Batalla de Boyacá' },
+          { month: 12, day: 8, title: 'Inmaculada Concepción' },
+          { month: 12, day: 25, title: 'Navidad' }
+        ],
+        CL: [
+          { month: 1, day: 1, title: 'Año Nuevo' },
+          { month: 5, day: 1, title: 'Día Nacional del Trabajo' },
+          { month: 5, day: 21, title: 'Día de las Glorias Navales' },
+          { month: 6, day: 20, title: 'Día Nacional de los Pueblos Indígenas' },
+          { month: 9, day: 18, title: 'Independencia Nacional' },
+          { month: 9, day: 19, title: 'Día de las Glorias del Ejército' },
+          { month: 12, day: 25, title: 'Navidad' }
+        ],
+        PE: [
+          { month: 1, day: 1, title: 'Año Nuevo' },
+          { month: 5, day: 1, title: 'Día del Trabajo' },
+          { month: 6, day: 29, title: 'San Pedro y San Pablo' },
+          { month: 7, day: 28, title: 'Fiestas Patrias (Independencia)' },
+          { month: 7, day: 29, title: 'Fiestas Patrias (Gran Parada)' },
+          { month: 8, day: 30, title: 'Santa Rosa de Lima' },
+          { month: 10, day: 8, title: 'Combate de Angamos' },
+          { month: 12, day: 9, title: 'Batalla de Ayacucho' },
+          { month: 12, day: 25, title: 'Navidad' }
+        ],
+        US: [
+          { month: 1, day: 1, title: 'New Year\'s Day' },
+          { month: 6, day: 19, title: 'Juneteenth National Independence Day' },
+          { month: 7, day: 4, title: 'Independence Day (4th of July)' },
+          { month: 11, day: 11, title: 'Veterans Day' },
+          { month: 12, day: 25, title: 'Christmas Day' }
+        ],
+        NONE: []
+      };
+
+      const DEFAULT_SAMPLE_EVENTS = [
+        { id: 'sample-1', title: 'Cumpleaños de Ejemplo', month: 4, day: 18, category: 'birthday', originYear: 1998 },
+        { id: 'sample-2', title: 'Aniversario Especial', month: 9, day: 14, category: 'anniversary', originYear: 2020 },
+        { id: 'sample-3', title: 'Meta Anual / Proyecto', month: 11, day: 10, category: 'custom', originYear: null }
+      ];
+
+      function loadSavedEvents() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_EVENTS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return DEFAULT_SAMPLE_EVENTS.slice();
+      }
+
+      function saveCustomEvents(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function loadSavedCountry() {
+        try {
+          const c = localStorage.getItem(STORAGE_KEY_COUNTRY);
+          if (c && Object.prototype.hasOwnProperty.call(NATIONAL_HOLIDAYS, c)) return c;
+        } catch (e) {}
+        return 'AR';
       }
 
       function computeCurrentSystemState() {
@@ -980,9 +1390,20 @@
         speedMultiplier: 1, // días por segundo en reproducción
         isDragging: false,
         lastFrameTime: null,
+        selectedCountry: loadSavedCountry(),
+        customEvents: loadSavedEvents(),
+        hoveredEvent: null,
+        visibleCategories: {
+          holiday: true,
+          birthday: true,
+          anniversary: true,
+          custom: true
+        },
         layers: {
           degrees: true,
           milestones: true,
+          events: true,
+          eventLabels: false,
           moon: true,
           moonTrail: true
         },
@@ -1001,6 +1422,7 @@
 
       // Referencias DOM
       const canvasStage = document.getElementById('canvasStage');
+      const canvasTooltip = document.getElementById('canvasTooltip');
       const orbitCanvas = document.getElementById('orbitCanvas');
       const orbitCtx = orbitCanvas.getContext('2d');
       const tiltCanvas = document.getElementById('tiltCanvas');
@@ -1036,6 +1458,17 @@
       const seasonNorth = document.getElementById('seasonNorth');
       const seasonSouth = document.getElementById('seasonSouth');
       const tiltExplanation = document.getElementById('tiltExplanation');
+      const activeEventsBanner = document.getElementById('activeEventsBanner');
+
+      const countrySelect = document.getElementById('countrySelect');
+      const addEventForm = document.getElementById('addEventForm');
+      const evtTitleInput = document.getElementById('evtTitleInput');
+      const evtCategorySelect = document.getElementById('evtCategorySelect');
+      const evtDayInput = document.getElementById('evtDayInput');
+      const evtMonthSelect = document.getElementById('evtMonthSelect');
+      const evtOriginYearInput = document.getElementById('evtOriginYearInput');
+      const eventsListContainer = document.getElementById('eventsListContainer');
+      const eventsCounterBadge = document.getElementById('eventsCounterBadge');
 
       const moonPhaseName = document.getElementById('moonPhaseName');
       const moonIllum = document.getElementById('moonIllum');
@@ -1043,11 +1476,7 @@
       const moonElong = document.getElementById('moonElong');
       const moonCycles = document.getElementById('moonCycles');
 
-      // --- FUNCIONES ASTRONÓMICAS Y DE CALENDARIO ---
-      function getTotalDays() {
-        return state.isLeap ? 366 : 365;
-      }
-
+      countrySelect.value = state.selectedCountry;
       function getMonths() {
         return MONTHS_BASE.map(function (m, idx) {
           return {
@@ -1057,6 +1486,76 @@
             color: m.color
           };
         });
+      }
+
+      /**
+       * Convierte (mes 1..12, día 1..31) en día del año (1..365/366)
+       */
+      function monthDayToDayOfYear(month1Based, dayOfMonth) {
+        const months = getMonths();
+        const mIdx = Math.min(11, Math.max(0, month1Based - 1));
+        const clampedDay = Math.min(months[mIdx].days, Math.max(1, dayOfMonth));
+        let acc = 0;
+        for (let i = 0; i < mIdx; i++) {
+          acc += months[i].days;
+        }
+        return acc + clampedDay;
+      }
+
+      /**
+       * Combina feriados nacionales del país elegido + eventos personalizados filtrados
+       */
+      function getAllActiveEvents() {
+        const totalDays = getTotalDays();
+        const list = [];
+
+        if (state.visibleCategories.holiday) {
+          const holidays = NATIONAL_HOLIDAYS[state.selectedCountry] || [];
+          holidays.forEach(function (h, idx) {
+            const doy = monthDayToDayOfYear(h.month, h.day);
+            list.push({
+              id: 'hol-' + state.selectedCountry + '-' + idx,
+              title: h.title,
+              month: h.month,
+              day: h.day,
+              category: 'holiday',
+              originYear: null,
+              isSystemHoliday: true,
+              dayOfYear: doy,
+              angleDeg: ((doy - 1) / totalDays) * 360
+            });
+          });
+        }
+
+        state.customEvents.forEach(function (ev) {
+          if (!state.visibleCategories[ev.category]) return;
+          const doy = monthDayToDayOfYear(ev.month, ev.day);
+          list.push({
+            id: ev.id,
+            title: ev.title,
+            month: ev.month,
+            day: ev.day,
+            category: ev.category,
+            originYear: ev.originYear || null,
+            isSystemHoliday: false,
+            dayOfYear: doy,
+            angleDeg: ((doy - 1) / totalDays) * 360
+          });
+        });
+
+        list.sort(function (a, b) {
+          return a.dayOfYear - b.dayOfYear;
+        });
+
+        return list;
+      }
+
+      function formatEventYearsElapsed(ev) {
+        if (!ev.originYear || ev.originYear >= state.year) return '';
+        const diff = state.year - ev.originYear;
+        if (ev.category === 'birthday') return ' · Cumple ' + diff + (diff === 1 ? ' año' : ' años');
+        if (ev.category === 'anniversary') return ' · ' + diff + (diff === 1 ? 'er aniversario' : '° aniversario');
+        return ' · ' + diff + (diff === 1 ? ' año' : ' años');
       }
 
       function getCalendarInfo(dayFloat) {
@@ -1366,6 +1865,76 @@
             ctx.font = '400 8.5px sans-serif';
             ctx.fillStyle = '#cbd5e1';
             ctx.fillText(ms.sub, inPos.x, inPos.y + 6);
+          });
+        }
+
+        // 5b. Marcadores Gráficos de Fechas Clave (Feriados, Cumpleaños, Aniversarios, Eventos)
+        if (state.layers.events) {
+          const allEvents = getAllActiveEvents();
+          // Agrupar eventos que caen en el mismo día del año para evitar superposición
+          const groupedByDoy = {};
+          allEvents.forEach(function (ev) {
+            if (!groupedByDoy[ev.dayOfYear]) groupedByDoy[ev.dayOfYear] = [];
+            groupedByDoy[ev.dayOfYear].push(ev);
+          });
+
+          Object.keys(groupedByDoy).forEach(function (doyKey) {
+            const group = groupedByDoy[doyKey];
+            group.forEach(function (ev, stackIdx) {
+              const catMeta = EVENT_CATEGORIES[ev.category] || EVENT_CATEGORIES.custom;
+              const orbitPt = getOrbitalPosition(ev.angleDeg, geom);
+              const pinOffset = 14 + stackIdx * 11;
+              const pinPt = getOrbitalPosition(ev.angleDeg, {
+                centerX: geom.centerX,
+                centerY: geom.centerY,
+                rx: geom.rx + pinOffset,
+                ry: geom.ry + pinOffset
+              });
+
+              const isHovered = state.hoveredEvent && state.hoveredEvent.id === ev.id;
+              const isNearEarth = Math.abs(info.dayFloat - ev.dayOfYear) < 0.7;
+
+              // Tallito radial conector desde la órbita hasta el nodo
+              ctx.beginPath();
+              ctx.moveTo(orbitPt.x, orbitPt.y);
+              ctx.lineTo(pinPt.x, pinPt.y);
+              ctx.strokeStyle = hexToRgba(catMeta.color, isHovered || isNearEarth ? 0.95 : 0.55);
+              ctx.lineWidth = isHovered || isNearEarth ? 1.8 : 1.1;
+              ctx.stroke();
+
+              // Halo si está activo o hovered
+              if (isHovered || isNearEarth) {
+                ctx.beginPath();
+                ctx.arc(pinPt.x, pinPt.y, 9, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(catMeta.color, 0.28);
+                ctx.fill();
+              }
+
+              // Nodo marcador
+              ctx.beginPath();
+              ctx.arc(pinPt.x, pinPt.y, isHovered || isNearEarth ? 5.2 : 4, 0, Math.PI * 2);
+              ctx.fillStyle = catMeta.color;
+              ctx.fill();
+              ctx.strokeStyle = '#040711';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+
+              // Etiqueta opcional permanente o cuando está seleccionado/cerca
+              if (state.layers.eventLabels || isNearEarth) {
+                const lblPt = getOrbitalPosition(ev.angleDeg, {
+                  centerX: geom.centerX,
+                  centerY: geom.centerY,
+                  rx: geom.rx + pinOffset + 12,
+                  ry: geom.ry + pinOffset + 10
+                });
+                ctx.font = isNearEarth ? '700 9.5px sans-serif' : '600 8.5px sans-serif';
+                ctx.fillStyle = catMeta.color;
+                ctx.textAlign = lblPt.x >= geom.centerX ? 'left' : 'right';
+                ctx.textBaseline = 'middle';
+                const shortTitle = ev.title.length > 20 ? ev.title.slice(0, 19) + '…' : ev.title;
+                ctx.fillText(shortTitle, lblPt.x, lblPt.y);
+              }
+            });
           });
         }
 
@@ -1878,9 +2447,125 @@
         moonCycles.textContent = moonData.cyclesInYear.toFixed(2).replace('.', ',');
 
         renderMoonPhaseDisc(moonData);
+        updateEventsUI(info);
       }
 
-      // --- INTERACCIÓN DE ARRASTRE EN LA ÓRBITA ---
+      /**
+       * Actualiza el banner de efemérides activas en el día y la lista lateral
+       */
+      function updateEventsUI(info) {
+        const allEvents = getAllActiveEvents();
+        eventsCounterBadge.textContent = allEvents.length + (allEvents.length === 1 ? ' fecha' : ' fechas');
+
+        // Detectar eventos en el día actual simulado
+        const matchingToday = allEvents.filter(function (ev) {
+          return ev.dayOfYear === info.dayInt;
+        });
+
+        if (matchingToday.length > 0) {
+          activeEventsBanner.classList.add('has-events');
+          activeEventsBanner.innerHTML = matchingToday
+            .map(function (ev) {
+              const cat = EVENT_CATEGORIES[ev.category] || EVENT_CATEGORIES.custom;
+              const yearsTxt = formatEventYearsElapsed(ev);
+              return (
+                '<div class="active-event-row">' +
+                '<div style="font-weight:700; color:#fff;">' +
+                cat.icon + ' ' + escapeHtml(ev.title) +
+                '<span style="color:#fde047; font-weight:600;">' + escapeHtml(yearsTxt) + '</span>' +
+                '</div>' +
+                '<span class="cat-pill" style="background:' + hexToRgba(cat.color, 0.18) + '; color:' + cat.color + '; border:1px solid ' + hexToRgba(cat.color, 0.45) + ';">' +
+                cat.label +
+                '</span>' +
+                '</div>'
+              );
+            })
+            .join('');
+        } else {
+          activeEventsBanner.classList.remove('has-events');
+          activeEventsBanner.innerHTML = '';
+        }
+
+        // Renderizar lista lateral
+        if (allEvents.length === 0) {
+          eventsListContainer.innerHTML =
+            '<p style="font-size:0.74rem; color:#64748b; text-align:center; padding:0.8rem;">No hay fechas clave activas. Agrega una arriba o elige un país.</p>';
+          return;
+        }
+
+        const months = getMonths();
+        eventsListContainer.innerHTML = allEvents
+          .map(function (ev) {
+            const cat = EVENT_CATEGORIES[ev.category] || EVENT_CATEGORIES.custom;
+            const mName = months[ev.month - 1] ? months[ev.month - 1].short : '';
+            const isCurrent = ev.dayOfYear === info.dayInt;
+            const yearsTxt = formatEventYearsElapsed(ev);
+            const delBtn = ev.isSystemHoliday
+              ? ''
+              : '<button type="button" class="btn-del-event" data-del-id="' + ev.id + '" title="Eliminar evento">✕</button>';
+
+            return (
+              '<div class="event-item ' + (isCurrent ? 'is-current-day' : '') + '">' +
+              '<div class="event-item-main" data-jump-doy="' + ev.dayOfYear + '">' +
+              '<span class="legend-dot" style="background:' + cat.color + '; flex-shrink:0;"></span>' +
+              '<div class="event-item-text">' +
+              '<div class="event-item-title">' + cat.icon + ' ' + escapeHtml(ev.title) + '</div>' +
+              '<div class="event-item-sub">' + ev.day + ' ' + mName + ' · ' + cat.label + escapeHtml(yearsTxt) + '</div>' +
+              '</div>' +
+              '</div>' +
+              delBtn +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /**
+       * Busca si el puntero está sobre algún marcador de fecha clave en el canvas
+       */
+      function findEventAtPointer(clientX, clientY) {
+        if (!state.layers.events) return null;
+        const rect = orbitCanvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const geom = getOrbitGeometry(rect.width, rect.height);
+        const allEvents = getAllActiveEvents();
+
+        const groupedByDoy = {};
+        allEvents.forEach(function (ev) {
+          if (!groupedByDoy[ev.dayOfYear]) groupedByDoy[ev.dayOfYear] = [];
+          groupedByDoy[ev.dayOfYear].push(ev);
+        });
+
+        let found = null;
+        Object.keys(groupedByDoy).forEach(function (doyKey) {
+          const group = groupedByDoy[doyKey];
+          group.forEach(function (ev, stackIdx) {
+            const pinOffset = 14 + stackIdx * 11;
+            const pinPt = getOrbitalPosition(ev.angleDeg, {
+              centerX: geom.centerX,
+              centerY: geom.centerY,
+              rx: geom.rx + pinOffset,
+              ry: geom.ry + pinOffset
+            });
+            const dist = Math.hypot(px - pinPt.x, py - pinPt.y);
+            if (dist <= 11) {
+              found = { event: ev, x: pinPt.x, y: pinPt.y };
+            }
+          });
+        });
+        return found;
+      }
+
+      // --- INTERACCIÓN DE ARRASTRE Y CLIC EN FECHAS CLAVE ---
       function dayFromPointer(clientX, clientY) {
         const rect = orbitCanvas.getBoundingClientRect();
         const x = clientX - rect.left;
@@ -1898,6 +2583,15 @@
       }
 
       orbitCanvas.addEventListener('pointerdown', function (e) {
+        // Si hizo clic directamente sobre un pin de fecha clave, saltar a esa fecha exacta
+        const hit = findEventAtPointer(e.clientX, e.clientY);
+        if (hit) {
+          setPlaying(false);
+          state.dayFloat = hit.event.dayOfYear;
+          updateUI();
+          return;
+        }
+
         state.isDragging = true;
         setPlaying(false);
         try { orbitCanvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1906,9 +2600,43 @@
       });
 
       orbitCanvas.addEventListener('pointermove', function (e) {
-        if (!state.isDragging) return;
-        state.dayFloat = dayFromPointer(e.clientX, e.clientY);
-        updateUI();
+        if (state.isDragging) {
+          canvasTooltip.style.display = 'none';
+          state.dayFloat = dayFromPointer(e.clientX, e.clientY);
+          updateUI();
+          return;
+        }
+
+        const hit = findEventAtPointer(e.clientX, e.clientY);
+        if (hit) {
+          state.hoveredEvent = hit.event;
+          orbitCanvas.style.cursor = 'pointer';
+          const cat = EVENT_CATEGORIES[hit.event.category] || EVENT_CATEGORIES.custom;
+          const months = getMonths();
+          const mName = months[hit.event.month - 1] ? months[hit.event.month - 1].name : '';
+          const yearsTxt = formatEventYearsElapsed(hit.event);
+
+          canvasTooltip.innerHTML =
+            '<div style="color:' + cat.color + '; font-weight:700; font-size:0.68rem;">' + cat.icon + ' ' + cat.label + '</div>' +
+            '<div style="color:#fff; font-weight:700; margin-top:2px;">' + escapeHtml(hit.event.title) + '</div>' +
+            '<div style="color:#94a3b8; font-size:0.68rem; margin-top:2px;">' + hit.event.day + ' de ' + mName + escapeHtml(yearsTxt) + ' · Clic para ir</div>';
+
+          const stageRect = canvasStage.getBoundingClientRect();
+          const leftPos = Math.min(stageRect.width - 235, Math.max(10, hit.x + 12));
+          const topPos = Math.min(stageRect.height - 70, Math.max(10, hit.y - 20));
+          canvasTooltip.style.left = leftPos + 'px';
+          canvasTooltip.style.top = topPos + 'px';
+          canvasTooltip.style.display = 'block';
+        } else {
+          state.hoveredEvent = null;
+          orbitCanvas.style.cursor = 'grab';
+          canvasTooltip.style.display = 'none';
+        }
+      });
+
+      orbitCanvas.addEventListener('pointerleave', function () {
+        state.hoveredEvent = null;
+        canvasTooltip.style.display = 'none';
       });
 
       function stopDragging(e) {
@@ -2000,6 +2728,83 @@
           state.layers[layer] = !state.layers[layer];
           btn.classList.toggle('active-toggle', state.layers[layer]);
         });
+      });
+
+      // --- CONTROLES DE FECHAS CLAVE Y FERIADOS ---
+      countrySelect.addEventListener('change', function (e) {
+        state.selectedCountry = e.target.value;
+        try { localStorage.setItem(STORAGE_KEY_COUNTRY, state.selectedCountry); } catch (err) {}
+        updateUI();
+      });
+
+      document.querySelectorAll('#categoryLegendBar .legend-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const cat = chip.dataset.cat;
+          state.visibleCategories[cat] = !state.visibleCategories[cat];
+          chip.classList.toggle('muted', !state.visibleCategories[cat]);
+          updateUI();
+        });
+      });
+
+      addEventForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const title = evtTitleInput.value.trim();
+        if (!title) return;
+
+        const category = evtCategorySelect.value;
+        const month = parseInt(evtMonthSelect.value, 10) || 1;
+        const months = getMonths();
+        const maxDayInMonth = months[month - 1] ? months[month - 1].days : 31;
+        const day = Math.min(maxDayInMonth, Math.max(1, parseInt(evtDayInput.value, 10) || 1));
+        const originYearRaw = parseInt(evtOriginYearInput.value, 10);
+        const originYear = !isNaN(originYearRaw) && originYearRaw >= 1900 && originYearRaw <= 2100 ? originYearRaw : null;
+
+        const newEvt = {
+          id: 'usr-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          title: title,
+          month: month,
+          day: day,
+          category: category,
+          originYear: originYear
+        };
+
+        state.customEvents.push(newEvt);
+        saveCustomEvents(state.customEvents);
+
+        // Asegurar que la categoría y capa estén visibles y mover la Tierra a esa fecha
+        state.visibleCategories[category] = true;
+        document.querySelectorAll('#categoryLegendBar .legend-chip').forEach(function (c) {
+          if (c.dataset.cat === category) c.classList.remove('muted');
+        });
+
+        setPlaying(false);
+        state.dayFloat = monthDayToDayOfYear(month, day);
+        evtTitleInput.value = '';
+        evtOriginYearInput.value = '';
+        updateUI();
+      });
+
+      eventsListContainer.addEventListener('click', function (e) {
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) {
+          const idToDel = delBtn.dataset.delId;
+          state.customEvents = state.customEvents.filter(function (ev) {
+            return ev.id !== idToDel;
+          });
+          saveCustomEvents(state.customEvents);
+          updateUI();
+          return;
+        }
+
+        const jumpRow = e.target.closest('[data-jump-doy]');
+        if (jumpRow) {
+          const doy = parseInt(jumpRow.dataset.jumpDoy, 10);
+          if (!isNaN(doy)) {
+            setPlaying(false);
+            state.dayFloat = doy;
+            updateUI();
+          }
+        }
       });
 
       // Observar cambios de tamaño del contenedor para redibujo inmediato
