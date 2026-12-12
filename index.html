@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Traslación Terrestre y Calendario Solar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #060913;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    /* Personalización de barra deslizante */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #38bdf8;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background-color: #7dd3fc;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .canvas-container {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+  <!-- Barra Superior -->
+  <header class="glass-panel sticky top-0 z-30 border-b border-slate-800 px-4 py-3 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-sky-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8.009 8.009 0 0 1-8 8zm0-13a5 5 0 1 0 5 5 5.006 5.006 0 0 0-5-5z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            Simulador de Traslación Terrestre
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">
+            Órbita de 365/366 días · Sectores mensuales · Inclinación axial de 23,5°
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles Globales Rápidos -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Switch Año Bisiesto -->
+        <button id="btnLeapYear" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 transition-all">
+          <span id="leapIndicator" class="w-2.5 h-2.5 rounded-full bg-slate-500 transition-colors"></span>
+          <span>Año Bisiesto (366 d)</span>
+        </button>
+
+        <!-- Botón de Ayuda / Guía -->
+        <button id="btnHelp" type="button" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-300 hover:text-white transition-all" title="Guía educativa">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+
+    <!-- Columna Izquierda/Central: Lienzo Orbital Interactivo (8 columnas en desktop) -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+      <div class="glass-panel rounded-2xl p-2 sm:p-3 relative overflow-hidden shadow-2xl">
+        <!-- Insignia superior dentro del canvas -->
+        <div class="absolute top-4 left-4 z-10 pointer-events-none flex flex-col gap-1">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] font-medium text-sky-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+            Arrastra la Tierra sobre la órbita
+          </span>
+          <span class="text-[11px] text-slate-400 px-1 hidden sm:inline">
+            Vista eclíptica (Polo Norte Celeste) · Sentido antihorario ↺
+          </span>
+        </div>
+
+        <!-- Botones de Capas Visuales flotantes -->
+        <div class="absolute top-4 right-4 z-10 flex flex-wrap justify-end gap-1.5 max-w-[210px] sm:max-w-none">
+          <button data-layer="sectors" class="layer-toggle active px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-all">
+            12 Meses
+          </button>
+          <button data-layer="angles" class="layer-toggle active px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-all">
+            Ángulos (°)
+          </button>
+          <button data-layer="milestones" class="layer-toggle active px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-all">
+            Hitos
+          </button>
+          <button data-layer="rays" class="layer-toggle active px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-all">
+            Rayos / Eje
+          </button>
+        </div>
+
+        <!-- Contenedor Responsivo del Canvas Principal -->
+        <div id="orbitWrapper" class="canvas-container w-full aspect-square sm:aspect-[4/3] max-h-[640px] relative rounded-xl overflow-hidden bg-[#040711]">
+          <canvas id="orbitCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+        </div>
+
+        <!-- Barra de Control Temporal (Slider + Play/Pause) -->
+        <div class="mt-3 px-2 py-2.5 bg-slate-900/90 rounded-xl border border-slate-800/90 flex flex-col gap-2.5">
+          <div class="flex items-center gap-3">
+            <button id="btnPlayPause" type="button" class="w-10 h-10 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/25 transition-all" title="Reproducir / Pausar">
+              <svg id="iconPlay" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg id="iconPause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+
+            <div class="flex-1 flex flex-col gap-1">
+              <div class="flex justify-between text-xs font-medium">
+                <span class="text-slate-300">Día del año: <strong id="sliderDayLabel" class="text-sky-400 font-mono">1</strong> / <span id="sliderTotalDays" class="font-mono">365</span></span>
+                <span id="sliderDateLabel" class="text-amber-300 font-semibold">1 de Enero</span>
+              </div>
+              <input id="daySlider" type="range" min="1" max="365" value="1" step="1" class="w-full" />
+            </div>
+
+            <!-- Control de Velocidad -->
+            <div class="hidden sm:flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+              <button data-speed="0.25" class="speed-btn px-2 py-1 rounded text-[11px] font-mono text-slate-400 hover:text-white">0.5x</button>
+              <button data-speed="0.6" class="speed-btn active px-2 py-1 rounded text-[11px] font-mono bg-slate-800 text-sky-400 font-semibold">1x</button>
+              <button data-speed="1.8" class="speed-btn px-2 py-1 rounded text-[11px] font-mono text-slate-400 hover:text-white">3x</button>
+            </div>
+          </div>
+
+          <!-- Botones de Salto Rápido a Hitos Astronómicos -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80">
+            <span class="text-[11px] text-slate-400 mr-1 font-medium">Ir a hito:</span>
+            <button data-jump="perihelion" class="jump-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-all">
+              Perihelio (3 Ene)
+            </button>
+            <button data-jump="marEquinox" class="jump-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all">
+              Equinoccio Mar (20 Mar)
+            </button>
+            <button data-jump="junSolstice" class="jump-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-all">
+              Solsticio Jun (21 Jun)
+            </button>
+            <button data-jump="aphelion" class="jump-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition-all">
+              Afelio (4 Jul)
+            </button>
+            <button data-jump="sepEquinox" class="jump-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 transition-all">
+              Equinoccio Sep (22 Sep)
+            </button>
+            <button data-jump="decSolstice" class="jump-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition-all">
+              Solsticio Dic (21 Dic)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Columna Derecha: Telemetría en Tiempo Real + Zoom de Inclinación Axial (4 columnas) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Tarjeta 1: Fecha, Ángulo y Sector Mensual -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-xl">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Posición Orbital</span>
+            <h2 id="infoDate" class="text-2xl font-bold text-white mt-0.5">1 de Enero</h2>
+            <p id="infoDayOfYear" class="text-xs text-slate-400 font-mono mt-0.5">Día 1 de 365 (0,3% del año)</p>
+          </div>
+          <div id="monthBadge" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-right">
+            <span class="block text-[10px] uppercase tracking-wider text-sky-300">Mes Actual</span>
+            <span id="infoMonthName" class="text-sm font-bold text-white">Enero (31 d)</span>
+          </div>
+        </div>
+
+        <!-- Métricas Angulares -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+            <span class="text-[11px] text-slate-400 block">Ángulo Recorrido</span>
+            <span id="infoAngle" class="text-xl font-bold font-mono text-amber-400">0,0°</span>
+            <span class="text-[10px] text-slate-500 block mt-0.5">de 360° (~0,986°/día)</span>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+            <span class="text-[11px] text-slate-400 block">Arco del Mes</span>
+            <span id="infoMonthArc" class="text-xl font-bold font-mono text-sky-400">30,6°</span>
+            <span id="infoMonthDaysDetail" class="text-[10px] text-slate-500 block mt-0.5">31 días / 365 días</span>
+          </div>
+        </div>
+
+        <!-- Distancia al Sol (Perihelio / Afelio) -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-300">Distancia al Sol</span>
+            <span id="infoDistanceKm" class="text-xs font-mono font-semibold text-amber-300">147,1 mill. km</span>
+          </div>
+          <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div id="distanceBar" class="h-full bg-gradient-to-r from-amber-500 via-emerald-400 to-sky-400 transition-all duration-150" style="width: 10%;"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400">
+            <span>Perihelio (147,1 M km)</span>
+            <span id="infoApsisStatus" class="text-amber-300 font-medium">Muy cerca del Perihelio</span>
+            <span>Afelio (152,1 M km)</span>
+          </div>
+        </div>
+
+        <!-- Estaciones en Ambos Hemisferios -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-200">Estaciones del Año</span>
+            <span id="infoEventPill" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium">
+              Cerca del Perihelio
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800/80">
+              <span class="text-[10px] text-slate-400 block">Hemisferio Norte</span>
+              <span id="seasonNorth" class="text-xs font-bold text-sky-300">❄️ Invierno</span>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800/80">
+              <span class="text-[10px] text-slate-400 block">Hemisferio Sur</span>
+              <span id="seasonSouth" class="text-xs font-bold text-amber-300">☀️ Verano</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 2: Vista Detallada (Zoom) de Inclinación Axial 23,5° e Iluminación -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">Inclinación Axial (23,5°)</h3>
+            <p class="text-[11px] text-slate-400">Incidencia de rayos solares y círculo de iluminación</p>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-mono text-amber-300 border border-slate-700">
+            ε = 23,5°
+          </span>
+        </div>
+
+        <div class="w-full h-44 rounded-xl bg-[#040711] border border-slate-800/90 overflow-hidden relative">
+          <canvas id="tiltCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <p id="tiltExplanation" class="text-xs text-slate-300 leading-relaxed bg-slate-900/70 p-2.5 rounded-xl border border-slate-800/80">
+          En enero, el Polo Sur está inclinado hacia el Sol recibiendo luz continua, mientras el Polo Norte permanece en noche polar.
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Modal Educativo (Explicación del Modelo) -->
+  <div id="helpModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full rounded-2xl p-6 border border-slate-700 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-bold text-white">Cómo funciona el Calendario Solar</h3>
+        <button id="closeHelp" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="text-xs sm:text-sm text-slate-300 space-y-2.5 leading-relaxed max-h-[65vh] overflow-y-auto pr-1">
+        <p>
+          <strong class="text-sky-400">1. Traslación y Sectores Angulares:</strong> La Tierra tarda aproximadamente <strong>365,25 días</strong> en completar una órbita de <strong>360°</strong> alrededor del Sol (~0,986° por día). Cada mes ocupa un sector proporcional a sus días:
+        </p>
+        <ul class="list-disc pl-5 space-y-1 text-slate-300">
+          <li><strong>31 días:</strong> ~30,6° de arco (Ene, Mar, May, Jul, Ago, Oct, Dic).</li>
+          <li><strong>30 días:</strong> ~29,6° de arco (Abr, Jun, Sep, Nov).</li>
+          <li><strong>28 / 29 días:</strong> ~27,6° en año común o ~28,5° en año bisiesto (Febrero).</li>
+        </ul>
+        <p>
+          <strong class="text-amber-400">2. Órbita Elíptica (Perihelio y Afelio):</strong> La trayectoria no es un círculo perfecto. La Tierra pasa por el <em>Perihelio</em> (~3 de enero, más cerca del Sol) y por el <em>Afelio</em> (~4 de julio, más lejos).
+        </p>
+        <p>
+          <strong class="text-rose-400">3. Inclinación de 23,5° y Estaciones:</strong> Las estaciones no se deben a la distancia al Sol, sino a que el eje terrestre mantiene una inclinación fija de <strong>23,5°</strong> apuntando siempre hacia la misma región del espacio (estrella Polar).
+        </p>
+      </div>
+      <button id="btnUnderstood" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-all">
+        ¡Entendido, explorar órbita!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * SIMULADOR INTERACTIVO DE TRASLACIÓN TERRESTRE
+     * Modelo astronómico educativo con representación proporcional de los 12 meses,
+     * cálculo de ángulos orbitales, órbita elíptica con excentricidad visualizada,
+     * solsticios, equinoccios, perihelio, afelio e inclinación axial constante de 23,5°.
+     */
+
+    (function () {
+      // --- CONFIGURACIÓN DE DATOS ASTRONÓMICOS ---
+      const BASE_MONTHS = [
+        { name: 'Enero', short: 'ENE', days: 31, color: '#38bdf8' },
+        { name: 'Febrero', short: 'FEB', days: 28, color: '#818cf8' },
+        { name: 'Marzo', short: 'MAR', days: 31, color: '#34d399' },
+        { name: 'Abril', short: 'ABR', days: 30, color: '#4ade80' },
+        { name: 'Mayo', short: 'MAY', days: 31, color: '#a3e635' },
+        { name: 'Junio', short: 'JUN', days: 30, color: '#facc15' },
+        { name: 'Julio', short: 'JUL', days: 31, color: '#fb923c' },
+        { name: 'Agosto', short: 'AGO', days: 31, color: '#f87171' },
+        { name: 'Septiembre', short: 'SEP', days: 30, color: '#f472b6' },
+        { name: 'Octubre', short: 'OCT', days: 31, color: '#c084fc' },
+        { name: 'Noviembre', short: 'NOV', days: 30, color: '#60a5fa' },
+        { name: 'Diciembre', short: 'DIC', days: 31, color: '#22d3ee' }
+      ];
+
+      // Estado global de la simulación
+      const state = {
+        isLeap: false,
+        dayFloat: 1.0, // Día continuo del año [1, totalDays]
+        isPlaying: false,
+        speed: 0.6, // Días por frame
+        isDragging: false,
+        layers: {
+          sectors: true,
+          angles: true,
+          milestones: true,
+          rays: true
+        },
+        stars: []
+      };
+
+      // Referencias DOM
+      const orbitCanvas = document.getElementById('orbitCanvas');
+      const orbitCtx = orbitCanvas.getContext('2d');
+      const tiltCanvas = document.getElementById('tiltCanvas');
+      const tiltCtx = tiltCanvas.getContext('2d');
+
+      const daySlider = document.getElementById('daySlider');
+      const sliderDayLabel = document.getElementById('sliderDayLabel');
+      const sliderTotalDays = document.getElementById('sliderTotalDays');
+      const sliderDateLabel = document.getElementById('sliderDateLabel');
+
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+      const btnLeapYear = document.getElementById('btnLeapYear');
+      const leapIndicator = document.getElementById('leapIndicator');
+
+      // Elementos de telemetría
+      const infoDate = document.getElementById('infoDate');
+      const infoDayOfYear = document.getElementById('infoDayOfYear');
+      const infoMonthName = document.getElementById('infoMonthName');
+      const infoAngle = document.getElementById('infoAngle');
+      const infoMonthArc = document.getElementById('infoMonthArc');
+      const infoMonthDaysDetail = document.getElementById('infoMonthDaysDetail');
+      const infoDistanceKm = document.getElementById('infoDistanceKm');
+      const distanceBar = document.getElementById('distanceBar');
+      const infoApsisStatus = document.getElementById('infoApsisStatus');
+      const infoEventPill = document.getElementById('infoEventPill');
+      const seasonNorth = document.getElementById('seasonNorth');
+      const seasonSouth = document.getElementById('seasonSouth');
+      const tiltExplanation = document.getElementById('tiltExplanation');
+
+      // --- UTILIDADES DEL CALENDARIO Y GEOMETRÍA ---
+
+      function getMonthsData() {
+        return BASE_MONTHS.map((m, idx) => {
+          const days = idx === 1 && state.isLeap ? 29 : m.days;
+          return { ...m, days };
+        });
+      }
+
+      function getTotalDays() {
+        return state.isLeap ? 366 : 365;
+      }
+
+      /**
+       * Devuelve información detallada para un día específico del año (1..365/366)
+       */
+      function getCalendarInfo(dayFloat) {
+        const totalDays = getTotalDays();
+        const months = getMonthsData();
+        // Normalizar día entero entre 1 y totalDays
+        let dayInt = Math.floor(dayFloat);
+        if (dayInt < 1) dayInt = 1;
+        if (dayInt > totalDays) dayInt = totalDays;
+
+        let accumulatedDays = 0;
+        let currentMonthIndex = 0;
+        let dayOfMonth = 1;
+
+        for (let i = 0; i < months.length; i++) {
+          if (dayInt <= accumulatedDays + months[i].days) {
+            currentMonthIndex = i;
+            dayOfMonth = dayInt - accumulatedDays;
+            break;
+          }
+          accumulatedDays += months[i].days;
+        }
+
+        const currentMonth = months[currentMonthIndex];
+        // Ángulo recorrido desde el inicio del año (0° a 360°)
+        // Usamos dayFloat - 1 para que el 1 de enero comience en 0°
+        const normalizedProgress = ((dayFloat - 1) % totalDays + totalDays) % totalDays;
+        const angleDeg = (normalizedProgress / totalDays) * 360;
+        const monthArcDeg = (currentMonth.days / totalDays) * 360;
+        const monthStartDeg = (accumulatedDays / totalDays) * 360;
+        const monthEndDeg = ((accumulatedDays + currentMonth.days) / totalDays) * 360;
+
+        return {
+          dayInt,
+          dayFloat,
+          totalDays,
+          monthIndex: currentMonthIndex,
+          monthName: currentMonth.name,
+          monthShort: currentMonth.short,
+          monthDays: currentMonth.days,
+          monthColor: currentMonth.color,
+          dayOfMonth,
+          angleDeg,
+          monthArcDeg,
+          monthStartDeg,
+          monthEndDeg,
+          months
+        };
+      }
+
+      /**
+       * Calcula los hitos astronómicos del año (días aproximados según año común/bisiesto)
+       */
+      function getMilestones() {
+        const leapOffset = state.isLeap ? 1 : 0;
+        return [
+          {
+            id: 'perihelion',
+            label: 'Perihelio',
+            sub: '3 Ene (Más cerca)',
+            day: 3,
+            color: '#fbbf24',
+            type: 'apsis'
+          },
+          {
+            id: 'marEquinox',
+            label: 'Equinoccio Marzo',
+            sub: state.isLeap ? '20 Mar' : '20-21 Mar',
+            day: 79 + leapOffset,
+            color: '#34d399',
+            type: 'season'
+          },
+          {
+            id: 'junSolstice',
+            label: 'Solsticio Junio',
+            sub: '21 Jun',
+            day: 172 + leapOffset,
+            color: '#fb7185',
+            type: 'season'
+          },
+          {
+            id: 'aphelion',
+            label: 'Afelio',
+            sub: '4 Jul (Más lejos)',
+            day: 185 + leapOffset,
+            color: '#818cf8',
+            type: 'apsis'
+          },
+          {
+            id: 'sepEquinox',
+            label: 'Equinoccio Septiembre',
+            sub: '22-23 Sep',
+            day: 265 + leapOffset,
+            color: '#2dd4bf',
+            type: 'season'
+          },
+          {
+            id: 'decSolstice',
+            label: 'Solsticio Diciembre',
+            sub: '21 Dic',
+            day: 355 + leapOffset,
+            color: '#38bdf8',
+            type: 'season'
+          }
+        ];
+      }
+
+      /**
+       * Convierte un ángulo orbital (0° = izquierda/Perihelio cercano, sentido antihorario)
+       * a coordenadas (x, y) en el Canvas.
+       * Posicionamos Enero a la izquierda (ángulo matemático PI) y avanzamos en sentido antihorario:
+       * Ene (PI) -> Mar (PI/2 abajo) -> Jun (0 derecha) -> Sep (3PI/2 arriba) -> Dic (PI izquierda).
+       * De este modo, si el eje de la Tierra está inclinado hacia la derecha (23,5°),
+       * en Junio (derecha) el Polo Norte apunta HACIA el Sol, y en Diciembre (izquierda) apunta LEJOS del Sol.
+       */
+      function getOrbitalPosition(angleDeg, geom) {
+        // 0° (1 de Enero) -> theta = Math.PI (izquierda, cerca del perihelio)
+        // Sentido antihorario en pantalla (y crece hacia abajo, así que restamos ángulo)
+        const rad = Math.PI - (angleDeg * Math.PI) / 180;
+        const x = geom.centerX + geom.rx * Math.cos(rad);
+        const y = geom.centerY + geom.ry * Math.sin(rad);
+        return { x, y, rad };
+      }
+
+      /**
+       * Calcula la geometría de la elipse y el desplazamiento focal del Sol
+       */
+      function getOrbitGeometry(width, height) {
+        const minDim = Math.min(width, height);
+        const centerX = width * 0.5;
+        const centerY = height * 0.52;
+        const rx = Math.min(width * 0.36, minDim * 0.38);
+        const ry = rx * 0.84; // Elipse ligeramente achatada para claridad visual
+        // Desplazamiento focal exagerado didácticamente (~11% de rx) hacia la izquierda (Perihelio ~3 Ene)
+        const focalOffset = rx * 0.11;
+        const sunX = centerX - focalOffset;
+        const sunY = centerY;
+
+        return { width, height, centerX, centerY, rx, ry, focalOffset, sunX, sunY };
+      }
+
+      // --- ESTRELLAS DE FONDO ---
+      function generateStars(count) {
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: Math.random() * 1.4 + 0.3,
+            alpha: Math.random() * 0.7 + 0.2
+          });
+        }
+        state.stars = arr;
+      }
+
+      // --- RENDERIZADO DEL LIENZO PRINCIPAL (ÓRBITA) ---
+      function renderOrbit() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = orbitCanvas.getBoundingClientRect();
+        if (orbitCanvas.width !== Math.round(rect.width * dpr) || orbitCanvas.height !== Math.round(rect.height * dpr)) {
+          orbitCanvas.width = Math.round(rect.width * dpr);
+          orbitCanvas.height = Math.round(rect.height * dpr);
+        }
+
+        const ctx = orbitCtx;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const geom = getOrbitGeometry(w, h);
+        const info = getCalendarInfo(state.dayFloat);
+
+        // 1. Fondo espacial profundo
+        ctx.fillStyle = '#040711';
+        ctx.fillRect(0, 0, w, h);
+
+        // Estrellas sutiles
+        state.stars.forEach(s => {
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 2. Cuadrícula polar tenue y ejes de referencia
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(geom.centerX - geom.rx * 1.25, geom.centerY);
+        ctx.lineTo(geom.centerX + geom.rx * 1.25, geom.centerY);
+        ctx.moveTo(geom.centerX, geom.centerY - geom.ry * 1.25);
+        ctx.lineTo(geom.centerX, geom.centerY + geom.ry * 1.25);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 3. Sectores de los 12 Meses
+        if (state.layers.sectors) {
+          let accDays = 0;
+          info.months.forEach((m, idx) => {
+            const startDeg = (accDays / info.totalDays) * 360;
+            const endDeg = ((accDays + m.days) / info.totalDays) * 360;
+            const midDeg = (startDeg + endDeg) / 2;
+            const isCurrentMonth = idx === info.monthIndex;
+
+            // Dibujar sector sombreado desde el Sol hasta el arco del mes
+            ctx.beginPath();
+            ctx.moveTo(geom.sunX, geom.sunY);
+            const steps = 16;
+            for (let s = 0; s <= steps; s++) {
+              const d = startDeg + ((endDeg - startDeg) * s) / steps;
+              const pt = getOrbitalPosition(d, geom);
+              ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.closePath();
+
+            ctx.fillStyle = isCurrentMonth
+              ? hexToRgba(m.color, 0.22)
+              : hexToRgba(m.color, 0.045);
+            ctx.fill();
+
+            // Línea divisoria radial tenue entre meses
+            const startPt = getOrbitalPosition(startDeg, geom);
+            ctx.strokeStyle = isCurrentMonth
+              ? hexToRgba(m.color, 0.65)
+              : 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = isCurrentMonth ? 1.5 : 1;
+            ctx.beginPath();
+            ctx.moveTo(geom.sunX, geom.sunY);
+            ctx.lineTo(startPt.x, startPt.y);
+            ctx.stroke();
+
+            // Arco resaltado en el borde de la órbita para cada mes
+            ctx.beginPath();
+            for (let s = 0; s <= steps; s++) {
+              const d = startDeg + ((endDeg - startDeg) * s) / steps;
+              const pt = getOrbitalPosition(d, geom);
+              if (s === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.strokeStyle = isCurrentMonth ? m.color : hexToRgba(m.color, 0.55);
+            ctx.lineWidth = isCurrentMonth ? 5 : 2.5;
+            ctx.stroke();
+
+            // Etiqueta del Mes + Días alrededor de la órbita
+            const labelPos = getOrbitalPosition(midDeg, {
+              ...geom,
+              rx: geom.rx + (w < 500 ? 24 : 34),
+              ry: geom.ry + (w < 500 ? 22 : 30)
+            });
+
+            ctx.font = isCurrentMonth
+              ? '700 11px Inter, sans-serif'
+              : '500 10px Inter, sans-serif';
+            ctx.fillStyle = isCurrentMonth ? '#ffffff' : '#94a3b8';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const monthText = w < 480 ? m.short : `${m.short} (${m.days}d)`;
+            ctx.fillText(monthText, labelPos.x, labelPos.y);
+
+            accDays += m.days;
+          });
+        } else {
+          // Órbita simple si se ocultan sectores
+          ctx.beginPath();
+          ctx.ellipse(geom.centerX, geom.centerY, geom.rx, geom.ry, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // 4. Indicador de Ángulo Recorrido (0° a ángulo actual)
+        const earthPos = getOrbitalPosition(info.angleDeg, geom);
+
+        if (state.layers.angles) {
+          // Línea de referencia 0° (1 de Enero)
+          const zeroPos = getOrbitalPosition(0, geom);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(geom.sunX, geom.sunY);
+          ctx.lineTo(zeroPos.x, zeroPos.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Radio vector Sol -> Tierra
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(geom.sunX, geom.sunY);
+          ctx.lineTo(earthPos.x, earthPos.y);
+          ctx.stroke();
+
+          // Arco angular pequeño alrededor del Sol mostrando el ángulo acumulado
+          const arcRadius = Math.min(44, geom.rx * 0.24);
+          ctx.beginPath();
+          const arcSteps = Math.max(8, Math.ceil(info.angleDeg / 4));
+          for (let i = 0; i <= arcSteps; i++) {
+            const a = (info.angleDeg * i) / arcSteps;
+            const r = Math.PI - (a * Math.PI) / 180;
+            const ax = geom.sunX + arcRadius * Math.cos(r);
+            const ay = geom.sunY + arcRadius * Math.sin(r);
+            if (i === 0) ctx.moveTo(ax, ay);
+            else ctx.lineTo(ax, ay);
+          }
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Etiqueta con el ángulo en grados cerca del arco
+          const midAngleRad = Math.PI - ((info.angleDeg * 0.5) * Math.PI) / 180;
+          const textR = arcRadius + 16;
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fde68a';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            `${info.angleDeg.toFixed(1).replace('.', ',')}°`,
+            geom.sunX + textR * Math.cos(midAngleRad),
+            geom.sunY + textR * Math.sin(midAngleRad)
+          );
+        }
+
+        // 5. Flechas direccionales de traslación (sentido antihorario)
+        [45, 135, 225, 315].forEach(deg => {
+          const p1 = getOrbitalPosition(deg - 2, geom);
+          const p2 = getOrbitalPosition(deg + 2, geom);
+          const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+          drawArrowHead(ctx, p2.x, p2.y, angle, 6, 'rgba(226, 232, 240, 0.55)');
+        });
+
+        // 6. Hitos Astronómicos (Solsticios, Equinoccios, Perihelio, Afelio)
+        if (state.layers.milestones) {
+          const milestones = getMilestones();
+          milestones.forEach(ms => {
+            const msAngle = ((ms.day - 1) / info.totalDays) * 360;
+            const pt = getOrbitalPosition(msAngle, geom);
+
+            // Punto en la órbita
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, ms.type === 'apsis' ? 4 : 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = ms.color;
+            ctx.fill();
+            ctx.strokeStyle = '#040711';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Etiqueta del hito hacia el interior o exterior según corresponda
+            const offsetDist = ms.type === 'apsis' ? -22 : -26;
+            const labelPt = getOrbitalPosition(msAngle, {
+              ...geom,
+              rx: geom.rx + offsetDist,
+              ry: geom.ry + offsetDist
+            });
+
+            ctx.font = '600 9.5px Inter, sans-serif';
+            ctx.fillStyle = ms.color;
+            ctx.textAlign = 'center';
+            ctx.fillText(ms.label, labelPt.x, labelPt.y - 4);
+
+            ctx.font = '400 8.5px Inter, sans-serif';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText(ms.sub, labelPt.x, labelPt.y + 6);
+          });
+        }
+
+        // 7. El Sol (en el foco desplazado)
+        const sunRadius = Math.max(18, Math.min(26, geom.rx * 0.11));
+        const sunGlow = ctx.createRadialGradient(
+          geom.sunX, geom.sunY, sunRadius * 0.2,
+          geom.sunX, geom.sunY, sunRadius * 2.8
+        );
+        sunGlow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
+        sunGlow.addColorStop(0.35, 'rgba(245, 158, 11, 0.45)');
+        sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(geom.sunX, geom.sunY, sunRadius * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(geom.sunX, geom.sunY, sunRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '700 9px Inter, sans-serif';
+        ctx.fillStyle = '#451a03';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SOL', geom.sunX, geom.sunY);
+
+        // 8. Rayos solares hacia la Tierra (si está activo)
+        if (state.layers.rays) {
+          const angleToEarth = Math.atan2(earthPos.y - geom.sunY, earthPos.x - geom.sunX);
+          const perpAngle = angleToEarth + Math.PI / 2;
+          [-10, 0, 10].forEach(offset => {
+            const sx = geom.sunX + Math.cos(angleToEarth) * (sunRadius + 6) + Math.cos(perpAngle) * offset;
+            const sy = geom.sunY + Math.sin(angleToEarth) * (sunRadius + 6) + Math.sin(perpAngle) * offset;
+            const ex = earthPos.x - Math.cos(angleToEarth) * 20 + Math.cos(perpAngle) * offset;
+            const ey = earthPos.y - Math.sin(angleToEarth) * 20 + Math.sin(perpAngle) * offset;
+
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.25)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+          });
+        }
+
+        // 9. La Tierra (con iluminación día/noche y eje inclinado 23,5° constante)
+        drawEarthOnOrbit(ctx, earthPos.x, earthPos.y, geom.sunX, geom.sunY);
+
+        ctx.restore();
+      }
+
+      /**
+       * Dibuja la Tierra sobre la órbita con su sombra nocturna orientada opuesta al Sol
+       * y su eje inclinado 23,5° apuntando siempre hacia la derecha superior.
+       */
+      function drawEarthOnOrbit(ctx, ex, ey, sunX, sunY) {
+        const r = 13;
+
+        // Halo interactivo
+        ctx.beginPath();
+        ctx.arc(ex, ey, r + 6, 0, Math.PI * 2);
+        ctx.fillStyle = state.isDragging
+          ? 'rgba(56, 189, 248, 0.35)'
+          : 'rgba(56, 189, 248, 0.14)';
+        ctx.fill();
+
+        // Esfera base (océano iluminado)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ex, ey, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(ex - r, ey - r, r * 2, r * 2);
+
+        // Continentes estilizados
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(ex - 3, ey - 3, 5, 0, Math.PI * 2);
+        ctx.arc(ex + 4, ey + 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sombra del lado nocturno (opuesto al Sol)
+        const sunAngle = Math.atan2(sunY - ey, sunX - ex);
+        ctx.translate(ex, ey);
+        ctx.rotate(sunAngle);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+        ctx.fillRect(-r - 2, -r - 2, r + 2, (r + 2) * 2);
+        ctx.restore();
+
+        // Borde terrestre
+        ctx.beginPath();
+        ctx.arc(ex, ey, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Eje terrestre inclinado 23,5° (siempre paralelo a sí mismo: inclinación hacia la derecha)
+        if (state.layers.rays) {
+          const tiltRad = (23.5 * Math.PI) / 180;
+          const axisLen = r + 9;
+          const dx = Math.sin(tiltRad) * axisLen;
+          const dy = -Math.cos(tiltRad) * axisLen;
+
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(ex - dx, ey - dy);
+          ctx.lineTo(ex + dx, ey + dy);
+          ctx.stroke();
+
+          // Punto Polo Norte (N)
+          ctx.fillStyle = '#fda4af';
+          ctx.beginPath();
+          ctx.arc(ex + dx, ey + dy, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // --- RENDERIZADO DEL LIENZO DE ZOOM (INCLINACIÓN AXIAL 23,5°) ---
+      function renderTiltZoom() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = tiltCanvas.getBoundingClientRect();
+        if (tiltCanvas.width !== Math.round(rect.width * dpr) || tiltCanvas.height !== Math.round(rect.height * dpr)) {
+          tiltCanvas.width = Math.round(rect.width * dpr);
+          tiltCanvas.height = Math.round(rect.height * dpr);
+        }
+
+        const ctx = tiltCtx;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const info = getCalendarInfo(state.dayFloat);
+
+        // Fondo
+        ctx.fillStyle = '#040711';
+        ctx.fillRect(0, 0, w, h);
+
+        // Calcular componente lateral de la inclinación respecto a la dirección del Sol
+        // En Junio (angleDeg ~ 170°), el Polo Norte apunta hacia el Sol (+23,5° hacia los rayos).
+        // En Diciembre (angleDeg ~ 350°), el Polo Norte apunta lejos del Sol (-23,5°).
+        // Usamos el coseno desplazado al solsticio de junio (día ~172).
+        const juneAngle = ((172 - 1) / info.totalDays) * 360;
+        const deltaRad = ((info.angleDeg - juneAngle) * Math.PI) / 180;
+        // effectiveTilt > 0 significa Hemisferio Norte inclinado hacia el Sol (rayos desde la izquierda)
+        const effectiveTiltDeg = 23.5 * Math.cos(deltaRad);
+        const tiltRad = (effectiveTiltDeg * Math.PI) / 180;
+
+        // Rayos solares paralelos viniendo siempre desde la IZQUIERDA en esta vista de perfil
+        const sunGrad = ctx.createLinearGradient(0, 0, w * 0.45, 0);
+        sunGrad.addColorStop(0, 'rgba(253, 224, 71, 0.22)');
+        sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, w * 0.45, h);
+
+        // Flechas de rayos solares horizontales
+        const rayYs = [h * 0.22, h * 0.38, h * 0.54, h * 0.70, h * 0.84];
+        rayYs.forEach(ry => {
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(14, ry);
+          ctx.lineTo(w * 0.36, ry);
+          ctx.stroke();
+          drawArrowHead(ctx, w * 0.36, ry, 0, 5, 'rgba(253, 224, 71, 0.75)');
+        });
+
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'left';
+        ctx.fillText('☀ Rayos Solares', 14, 16);
+
+        // Tierra centrada a la derecha
+        const cx = w * 0.62;
+        const cy = h * 0.52;
+        const r = Math.min(h * 0.34, 52);
+
+        // Vertical de referencia (perpendicular a la eclíptica)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r - 18);
+        ctx.lineTo(cx, cy + r + 18);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Dibujar globo terráqueo
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Océano
+        ctx.fillStyle = '#0369a1';
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+        // Continentes
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.25, cy - r * 0.2, r * 0.35, 0, Math.PI * 2);
+        ctx.arc(cx + r * 0.2, cy + r * 0.25, r * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ecuador y Trópicos rotados según effectiveTiltDeg
+        // Nota: Si effectiveTiltDeg > 0 (Junio), el Polo Norte se inclina HACIA la izquierda (el Sol)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-tiltRad);
+
+        // Línea del Ecuador (0°)
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(r, 0);
+        ctx.stroke();
+
+        // Trópico de Cáncer (23,5° N) y Capricornio (23,5° S)
+        const tropicY = r * Math.sin((23.5 * Math.PI) / 180);
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(-r, -tropicY);
+        ctx.lineTo(r, -tropicY);
+        ctx.moveTo(-r, tropicY);
+        ctx.lineTo(r, tropicY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Terminador (Mitad derecha en sombra nocturna porque el Sol está a la izquierda)
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.74)';
+        ctx.fillRect(cx, cy - r - 2, r + 4, (r + 2) * 2);
+
+        ctx.restore();
+
+        // Contorno de la Tierra
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Eje de rotación atravesando los polos
+        const axisHalf = r + 15;
+        const ax = Math.sin(-tiltRad) * axisHalf;
+        const ay = -Math.cos(-tiltRad) * axisHalf;
+
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - ax, cy - ay);
+        ctx.lineTo(cx + ax, cy + ay);
+        ctx.stroke();
+
+        // Etiquetas N y S
+        ctx.font = '700 10px Inter, sans-serif';
+        ctx.fillStyle = '#fda4af';
+        ctx.textAlign = 'center';
+        ctx.fillText('N', cx + ax * 1.15, cy + ay * 1.15);
+        ctx.fillText('S', cx - ax * 1.15, cy - ay * 1.15);
+
+        // Etiqueta de día/noche
+        ctx.font = '500 9.5px Inter, sans-serif';
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillText('DÍA', cx - r * 0.48, cy + r + 13);
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('NOCHE', cx + r * 0.48, cy + r + 13);
+
+        ctx.restore();
+      }
+
+      // --- ACTUALIZACIÓN DE DATOS EN EL PANEL ---
+      function updateUI() {
+        const info = getCalendarInfo(state.dayFloat);
+
+        // Slider y cabecera
+        daySlider.max = info.totalDays;
+        daySlider.value = info.dayInt;
+        sliderDayLabel.textContent = info.dayInt;
+        sliderTotalDays.textContent = info.totalDays;
+        const dateStr = `${info.dayOfMonth} de ${info.monthName}`;
+        sliderDateLabel.textContent = dateStr;
+
+        // Panel principal de telemetría
+        infoDate.textContent = dateStr;
+        const pctYear = ((info.dayInt / info.totalDays) * 100).toFixed(1).replace('.', ',');
+        infoDayOfYear.textContent = `Día ${info.dayInt} de ${info.totalDays} (${pctYear}% del año)`;
+        infoMonthName.textContent = `${info.monthName} (${info.monthDays} d)`;
+
+        infoAngle.textContent = `${info.angleDeg.toFixed(1).replace('.', ',')}°`;
+        infoMonthArc.textContent = `${info.monthArcDeg.toFixed(1).replace('.', ',')}°`;
+        infoMonthDaysDetail.textContent = `${info.monthDays} días / ${info.totalDays} días`;
+
+        // Distancia al Sol (Perihelio ~día 3: 147,1 M km | Afelio ~día 185: 152,1 M km)
+        const perihelionDay = 3;
+        const distPhase = ((info.dayFloat - perihelionDay) / info.totalDays) * 2 * Math.PI;
+        // normDist: 0 en Perihelio, 1 en Afelio
+        const normDist = (1 - Math.cos(distPhase)) / 2;
+        const distKm = 147.1 + normDist * 5.0; // 147,1 a 152,1 millones de km
+        infoDistanceKm.textContent = `${distKm.toFixed(1).replace('.', ',')} mill. km`;
+        distanceBar.style.width = `${Math.max(6, Math.round(normDist * 100))}%`;
+
+        if (normDist < 0.15) {
+          infoApsisStatus.textContent = 'Cerca del Perihelio';
+          infoApsisStatus.className = 'text-amber-300 font-medium';
+        } else if (normDist > 0.85) {
+          infoApsisStatus.textContent = 'Cerca del Afelio';
+          infoApsisStatus.className = 'text-indigo-300 font-medium';
+        } else {
+          infoApsisStatus.textContent = 'Distancia media';
+          infoApsisStatus.className = 'text-slate-300 font-medium';
+        }
+
+        // Estaciones y eventos cercanos
+        const leapOffset = state.isLeap ? 1 : 0;
+        const dMar = 79 + leapOffset;
+        const dJun = 172 + leapOffset;
+        const dSep = 265 + leapOffset;
+        const dDec = 355 + leapOffset;
+
+        if (info.dayInt >= dMar && info.dayInt < dJun) {
+          seasonNorth.textContent = '🌸 Primavera';
+          seasonSouth.textContent = '🍂 Otoño';
+        } else if (info.dayInt >= dJun && info.dayInt < dSep) {
+          seasonNorth.textContent = '☀️ Verano';
+          seasonSouth.textContent = '❄️ Invierno';
+        } else if (info.dayInt >= dSep && info.dayInt < dDec) {
+          seasonNorth.textContent = '🍂 Otoño';
+          seasonSouth.textContent = '🌸 Primavera';
+        } else {
+          seasonNorth.textContent = '❄️ Invierno';
+          seasonSouth.textContent = '☀️ Verano';
+        }
+
+        // Hito más cercano (dentro de ±6 días)
+        const milestones = getMilestones();
+        let nearMilestone = null;
+        for (const m of milestones) {
+          let diff = Math.abs(info.dayInt - m.day);
+          diff = Math.min(diff, info.totalDays - diff);
+          if (diff <= 6) {
+            nearMilestone = m;
+            break;
+          }
+        }
+
+        if (nearMilestone) {
+          infoEventPill.textContent = `★ ${nearMilestone.label}`;
+          infoEventPill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/50 font-semibold';
+        } else {
+          infoEventPill.textContent = 'Traslación regular';
+          infoEventPill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium';
+        }
+
+        // Explicación dinámica de la inclinación axial
+        if (info.dayInt >= dJun - 20 && info.dayInt <= dJun + 20) {
+          tiltExplanation.textContent =
+            'Solsticio de Junio: El Polo Norte se inclina 23,5° hacia el Sol. Es el día más largo en el Hemisferio Norte (verano) y el más corto en el Sur (invierno).';
+        } else if (info.dayInt >= dDec - 20 || info.dayInt <= 12) {
+          tiltExplanation.textContent =
+            'Solsticio de Diciembre: El Polo Sur recibe los rayos solares más directos (verano austral), mientras el Hemisferio Norte experimenta su invierno.';
+        } else if (
+          (info.dayInt >= dMar - 18 && info.dayInt <= dMar + 18) ||
+          (info.dayInt >= dSep - 18 && info.dayInt <= dSep + 18)
+        ) {
+          tiltExplanation.textContent =
+            'Equinoccio: El eje de 23,5° no apunta ni hacia el Sol ni lejos de él. Ambos hemisferios reciben igual iluminación (12 h de día y 12 h de noche).';
+        } else {
+          tiltExplanation.textContent =
+            'El eje terrestre mantiene constante su inclinación de 23,5° durante toda la órbita, haciendo variar el ángulo con que los rayos solares inciden en cada latitud.';
+        }
+      }
+
+      // --- INTERACCIÓN DE ARRASTRE SOBRE LA ÓRBITA ---
+      function getPointerDayFromEvent(clientX, clientY) {
+        const rect = orbitCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const geom = getOrbitGeometry(rect.width, rect.height);
+
+        // Normalizar coordenadas respecto al centro de la elipse
+        const nx = (x - geom.centerX) / geom.rx;
+        const ny = (y - geom.centerY) / geom.ry;
+
+        // Invertir getOrbitalPosition: rad = Math.PI - angleRad
+        const rad = Math.atan2(ny, nx);
+        let angleDeg = ((Math.PI - rad) * 180) / Math.PI;
+        angleDeg = ((angleDeg % 360) + 360) % 360;
+
+        const totalDays = getTotalDays();
+        const newDay = 1 + (angleDeg / 360) * totalDays;
+        return Math.min(totalDays, Math.max(1, newDay));
+      }
+
+      orbitCanvas.addEventListener('pointerdown', e => {
+        state.isDragging = true;
+        state.isPlaying = false;
+        syncPlayButton();
+        orbitCanvas.setPointerCapture(e.pointerId);
+        state.dayFloat = getPointerDayFromEvent(e.clientX, e.clientY);
+        updateUI();
+      });
+
+      orbitCanvas.addEventListener('pointermove', e => {
+        if (!state.isDragging) return;
+        state.dayFloat = getPointerDayFromEvent(e.clientX, e.clientY);
+        updateUI();
+      });
+
+      function endDrag(e) {
+        if (state.isDragging) {
+          state.isDragging = false;
+          try {
+            orbitCanvas.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+      }
+
+      orbitCanvas.addEventListener('pointerup', endDrag);
+      orbitCanvas.addEventListener('pointercancel', endDrag);
+
+      // --- CONTROLES DE UI ---
+      daySlider.addEventListener('input', e => {
+        state.isPlaying = false;
+        syncPlayButton();
+        state.dayFloat = parseFloat(e.target.value);
+        updateUI();
+      });
+
+      function syncPlayButton() {
+        if (state.isPlaying) {
+          iconPlay.classList.add('hidden');
+          iconPause.classList.remove('hidden');
+        } else {
+          iconPlay.classList.remove('hidden');
+          iconPause.classList.add('hidden');
+        }
+      }
+
+      btnPlayPause.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        syncPlayButton();
+      });
+
+      // Velocidad
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            b.classList.remove('bg-slate-800', 'text-sky-400', 'font-semibold');
+            b.classList.add('text-slate-400');
+          });
+          btn.classList.add('bg-slate-800', 'text-sky-400', 'font-semibold');
+          btn.classList.remove('text-slate-400');
+        });
+      });
+
+      // Año Bisiesto
+      btnLeapYear.addEventListener('click', () => {
+        state.isLeap = !state.isLeap;
+        if (state.isLeap) {
+          leapIndicator.classList.remove('bg-slate-500');
+          leapIndicator.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+          btnLeapYear.classList.add('border-emerald-500/50', 'text-emerald-200');
+        } else {
+          leapIndicator.classList.add('bg-slate-500');
+          leapIndicator.classList.remove('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+          btnLeapYear.classList.remove('border-emerald-500/50', 'text-emerald-200');
+          if (state.dayFloat > 365) state.dayFloat = 365;
+        }
+        updateUI();
+      });
+
+      // Saltos rápidos a hitos
+      document.querySelectorAll('.jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.jump;
+          const milestone = getMilestones().find(m => m.id === targetId);
+          if (milestone) {
+            state.isPlaying = false;
+            syncPlayButton();
+            state.dayFloat = milestone.day;
+            updateUI();
+          }
+        });
+      });
+
+      // Interruptores de capas visuales
+      document.querySelectorAll('.layer-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const layer = btn.dataset.layer;
+          state.layers[layer] = !state.layers[layer];
+          if (state.layers[layer]) {
+            btn.classList.add('bg-sky-500/20', 'text-sky-300', 'border-sky-500/40');
+            btn.classList.remove('bg-slate-900/80', 'text-slate-500', 'border-slate-800');
+          } else {
+            btn.classList.remove('bg-sky-500/20', 'text-sky-300', 'border-sky-500/40');
+            btn.classList.add('bg-slate-900/80', 'text-slate-500', 'border-slate-800');
+          }
+        });
+      });
+
+      // Modal de ayuda
+      const helpModal = document.getElementById('helpModal');
+      document.getElementById('btnHelp').addEventListener('click', () => {
+        helpModal.classList.remove('hidden');
+        helpModal.classList.add('flex');
+      });
+      function hideModal() {
+        helpModal.classList.add('hidden');
+        helpModal.classList.remove('flex');
+      }
+      document.getElementById('closeHelp').addEventListener('click', hideModal);
+      document.getElementById('btnUnderstood').addEventListener('click', hideModal);
+      helpModal.addEventListener('click', e => {
+        if (e.target === helpModal) hideModal();
+      });
+
+      // --- FUNCIONES AUXILIARES DE DIBUJO ---
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const bigint = parseInt(clean, 16);
+        const r = (bigint >> 16) & 255;
+        const g = (bigint >> 8) & 255;
+        const b = bigint & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function drawArrowHead(ctx, x, y, angle, size, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-size, -size * 0.6);
+        ctx.lineTo(-size, size * 0.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // --- BUCLE DE ANIMACIÓN ---
+      function animate() {
+        if (state.isPlaying) {
+          const total = getTotalDays();
+          state.dayFloat += state.speed;
+          if (state.dayFloat > total) {
+            state.dayFloat = 1 + (state.dayFloat - total - 1);
+          }
+          updateUI();
+        }
+        renderOrbit();
+        renderTiltZoom();
+        requestAnimationFrame(animate);
+      }
+
+      // Inicialización al cargar
+      window.onload = function () {
+        generateStars(120);
+        updateUI();
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>
